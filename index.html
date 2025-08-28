@@ -416,6 +416,7 @@
             <button class="tab" onclick="switchTab('hotshoe')">DJI Mic系列热靴化转接件相机兼容列表</button>
             <button class="tab" onclick="switchTab('gain')">DJI Mic3-相机推荐增益说明</button>
             <button class="tab" onclick="switchTab('devices')">DJI Mic3手机&平板兼容列表</button>
+            <button class="tab" onclick="switchTab('accessories')">DJI Mic 系列配件兼容列表</button>
         </div>
 
         <!-- OsmoAudio兼容列表 -->
@@ -616,7 +617,28 @@
                 <p id="deviceResultText"></p>
             </div>
         </div>
+
+<!-- 配件兼容列表 -->
+<div id="accessories-tab" class="tab-content">
+  <form id="accessoryForm">
+    <div class="form-group">
+      <label for="accessoryNameInput">配件名称</label>
+      <div class="autocomplete-container">
+        <input type="text" id="accessoryNameInput" placeholder="请输入或选择配件" autocomplete="off" required>
+        <div class="autocomplete-list" id="accessoryList"></div>
+      </div>
     </div>
+    <button type="submit" class="btn-query">查询兼容性</button>
+  </form>
+  <div class="result" id="accessoryResult">
+    <h3>查询结果</h3>
+    <div id="accessoryResultContent"></div>
+  </div>
+</div>
+
+    </div>
+
+
 
 <script>
 
@@ -631,7 +653,7 @@
             document.querySelectorAll('.tab-content').forEach(content => {
                 content.classList.remove('active');
             });
-            document.getElementById(`${tabName}-tab`).classList.add('active');
+document.getElementById(`${tabName}-tab`).classList.add('active');
 
             // 重置所有表单
             resetAllForms();// 重置热靴化转接件相关
@@ -1285,6 +1307,63 @@ const isCompatible = deviceCompatibilityData[model];
             }
         });
 
+// ========== 配件兼容性数据 ==========
+const accessoriesData = [
+    { name: "DJI Mic 3 发射器", mic: false, mic2: false, mini: false, mic3: true, note: "由于平台芯片不同，无法配对" },
+    { name: "DJI Mic 3 接收器", mic: false, mic2: false, mini: false, mic3: true, note: "由于平台芯片不同，无法配对" },
+    { name: "DJI Mic 3 充电盒", mic: false, mic2: false, mini: false, mic3: true, note: "尺寸不同、Pin不同" },
+    { name: "DJI Mic 3 手机连接头（USB-C）", mic: false, mic2: false, mini: false, mic3: true, note: "" },
+    { name: "USB-C 至 USB-C 数据线", mic: false, mic2: false, mini: false, mic3: true, note: "" },
+    { name: "DJI Mic 3 带锁音频转接线（3.5 毫米 TRS 至 TRS）", mic: false, mic2: false, mini: false, mic3: true, note: "" },
+    { name: "DJI Mic 3 防风毛套", mic: false, mic2: false, mini: false, mic3: true, note: "" },
+    { name: "DJI Mic 3 磁铁", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic 3 磁吸背夹", mic: false, mic2: false, mini: false, mic3: true, note: "" },
+    { name: "DJI Mic 3 收纳袋", mic: true, mic2: true, mini: true, mic3: true, note: "与 DJI Mic Mini 同款" },
+    { name: "DJI Mic 3 小型收纳袋", mic: true, mic2: true, mini: true, mic3: true, note: "与 DJI Mic Mini 同款" },
+    { name: "DJI Mic 3 发射器磁吸充电线", mic: false, mic2: false, mini: false, mic3: true, note: "" },
+    { name: "DJI Mic 2 接收器", mic: false, mic2: true, mini: false, mic3: false, note: "由于平台芯片不同，无法配对" },
+    { name: "DJI Mic 2 发射器（透明黑）", mic: false, mic2: true, mini: false, mic3: false, note: "由于平台芯片不同，无法配对" },
+    { name: "DJI Mic 2 发射器（珠光白）", mic: false, mic2: true, mini: false, mic3: false, note: "由于平台芯片不同，无法配对" },
+    { name: "DJI Mic 2 充电盒", mic: false, mic2: true, mini: false, mic3: false, note: "卡口尺寸不同、Pin 不同" },
+    { name: "DJI Mic 2 相机连接线（3.5 毫米 TRS）", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic 2 手机连接头（Type-C 接头）", mic: false, mic2: true, mini: false, mic3: false, note: "" },
+    { name: "DJI Mic 2 手机连接头（Lightning 接头）", mic: false, mic2: true, mini: false, mic3: false, note: "" },
+    { name: "DJI Mic 2 防风毛套", mic: false, mic2: true, mini: false, mic3: false, note: "固定结构不同" },
+    { name: "DJI Mic 2 背夹磁铁", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic 2 收纳包", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic 2 收纳袋", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic 2 相机热靴转接件", mic: false, mic2: true, mini: false, mic3: false, note: "" },
+    { name: "DJI 领夹麦", mic: true, mic2: true, mini: false, mic3: false, note: "" },
+    { name: "DJI Mic 接收器", mic: true, mic2: false, mini: false, mic3: false, note: "由于平台芯片不同，无法配对" },
+    { name: "DJI Mic 发射器", mic: true, mic2: false, mini: false, mic3: false, note: "由于平台芯片不同，无法配对" },
+    { name: "DJI Mic 充电盒", mic: true, mic2: false, mini: false, mic3: false, note: "卡口尺寸不同、Pin不同" },
+    { name: "DJI Mic 相机连接线（3.5 毫米 TRS）", mic: true, mic2: false, mini: false, mic3: false, note: "DJI Mic 2 相机连接线（3.5 毫米 TRS）和 DJI Mic Mini 相机连接线（3.5 毫米 TRS）的线材优化了抗干扰性，DJI Mic 2 推荐用 2 代的线材，DJI Mic Mini 推荐使用 Mic Mini 的线材。" },
+    { name: "DJI Mic 手机连接头（Type-C 接头）", mic: true, mic2: false, mini: false, mic3: false, note: "" },
+    { name: "DJI Mic 手机连接头（Lightning 接头）", mic: true, mic2: false, mini: false, mic3: false, note: "" },
+    { name: "DJI Mic 防风毛套", mic: true, mic2: false, mini: false, mic3: false, note: "固定结构不同" },
+    { name: "DJI Mic 热靴转接板", mic: true, mic2: false, mini: false, mic3: false, note: "DJI Mic 2/Mic Mini 自带转接结构，无需使用转接板" },
+    { name: "DJI Mic 背夹磁铁", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic 束口袋", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic 收纳袋", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "USB-C 充电线", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "USB-C 双头充电线", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic Mini 发射器", mic: false, mic2: false, mini: true, mic3: false, note: "由于平台芯片不同，无法配对" },
+    { name: "DJI Mic Mini 接收器", mic: false, mic2: false, mini: true, mic3: false, note: "由于平台芯片不同，无法配对" },
+    { name: "DJI Mic Mini 充电盒", mic: false, mic2: false, mini: true, mic3: false, note: "卡口尺寸不同、Pin不同" },
+    { name: "DJI Mic Mini 相机连接线（3.5 毫米 TRS）", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic Mini 手机连接头（Type-C）", mic: false, mic2: false, mini: true, mic3: false, note: "" },
+    { name: "DJI Mic Mini 手机连接头（Lightning）", mic: false, mic2: false, mini: true, mic3: false, note: "" },
+    { name: "DJI Mic Mini 防风毛套", mic: false, mic2: false, mini: true, mic3: false, note: "固定结构不同" },
+    { name: "DJI Mic Mini 背夹磁铁", mic: false, mic2: false, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic Mini 小型收纳袋", mic: true, mic2: true, mini: true, mic3: true, note: "与 DJI Mic 3 同款" },
+    { name: "DJI Mic Mini 收纳袋", mic: false, mic2: false, mini: true, mic3: true, note: "与 DJI Mic 3 同款" },
+    { name: "DJI Mic USB-C 充电线", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic 双头充电线", mic: true, mic2: true, mini: true, mic3: true, note: "" },
+    { name: "DJI Mic Mini 发射器充电底座", mic: false, mic2: false, mini: true, mic3: false, note: "" }
+];
+
+
+
         // ========== 通用功能函数 ==========
         function handleAutocompleteKeydown(e, listElement, currentIndex, setIndex) {
             const items = listElement.querySelectorAll('.autocomplete-item');
@@ -1372,6 +1451,128 @@ const isCompatible = deviceCompatibilityData[model];
                 }
             }
         });
+// ========== 配件输入联想功能 ==========
+const accessoryNameInput = document.getElementById('accessoryNameInput');
+const accessoryListDiv = document.getElementById('accessoryList');
+
+function renderAccessoryList(list) {
+    accessoryListDiv.innerHTML = '';
+    list.forEach(acc => {
+        const item = document.createElement('div');
+        item.className = 'autocomplete-item';
+        item.textContent = acc.name;
+        item.onclick = () => {
+            accessoryNameInput.value = acc.name;
+            accessoryListDiv.style.display = 'none';
+        };
+        accessoryListDiv.appendChild(item);
+    });
+    accessoryListDiv.style.display = list.length > 0 ? 'block' : 'none';
+}
+
+accessoryNameInput.addEventListener('input', function() {
+    const value = this.value.trim().toLowerCase();
+    if (value) {
+        renderAccessoryList(accessoriesData.filter(acc => acc.name.toLowerCase().includes(value)));
+    } else {
+        renderAccessoryList(accessoriesData);
+    }
+});
+accessoryNameInput.addEventListener('focus', function() {
+    if (this.value.trim() === '') {
+        renderAccessoryList(accessoriesData);
+    }
+});
+document.addEventListener('click', function(e) {
+    if (!accessoryNameInput.contains(e.target) && !accessoryListDiv.contains(e.target)) {
+        accessoryListDiv.style.display = 'none';
+    }
+});
+
+// 表单提交
+document.getElementById('accessoryForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const selectedName = accessoryNameInput.value.trim();
+    const acc = accessoriesData.find(item => item.name === selectedName);
+    if (!acc) return;
+    const iconYes = "<span class='check-icon yes'>✓</span>";
+    const iconNo = "<span class='check-icon no'>✗</span>";
+    const html = `
+        <table class="params-table">
+            <thead>
+                <tr>
+                    <th>配件名称</th>
+                    <th>DJI Mic</th>
+                    <th>DJI Mic 2</th>
+                    <th>DJI Mic Mini</th>
+                    <th>DJI Mic 3</th>
+                    <th>备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>${acc.name}</td>
+                    <td>${acc.mic ? iconYes : iconNo}</td>
+                    <td>${acc.mic2 ? iconYes : iconNo}</td>
+                    <td>${acc.mini ? iconYes : iconNo}</td>
+                    <td>${acc.mic3 ? iconYes : iconNo}</td>
+                    <td>${acc.note || ""}</td>
+                </tr>
+            </tbody>
+        </table>
+    `;
+    document.getElementById('accessoryResultContent').innerHTML = html;
+    document.getElementById('accessoryResult').classList.add('show');
+});
+// ========== 配件查询逻辑 ==========
+
+// 给配件下拉框添加选项
+const accessorySelect = document.getElementById('accessoryName');
+accessoriesData.forEach(acc => {
+    const opt = document.createElement('option');
+    opt.value = acc.name;
+    opt.textContent = acc.name;
+    accessorySelect.appendChild(opt);
+});
+
+// 查询表单提交事件
+document.getElementById('accessoryForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const selectedName = accessoryNameInput.value.trim();
+    const acc = accessoriesData.find(item => item.name === selectedName);
+    if (!acc) return;
+
+    const iconYes = "<span class='check-icon yes'>✓</span>";
+    const iconNo = "<span class='check-icon no'>✗</span>";
+
+    const html = `
+        <table class="params-table">
+            <thead>
+                <tr>
+                    <th>配件名称</th>
+                    <th>DJI Mic</th>
+                    <th>DJI Mic 2</th>
+                    <th>DJI Mic Mini</th>
+                    <th>DJI Mic 3</th>
+                    <th>备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>${acc.name}</td>
+                    <td>${acc.mic ? iconYes : iconNo}</td>
+                    <td>${acc.mic2 ? iconYes : iconNo}</td>
+                    <td>${acc.mini ? iconYes : iconNo}</td>
+                    <td>${acc.mic3 ? iconYes : iconNo}</td>
+                    <td>${acc.note || ""}</td>
+                </tr>
+            </tbody>
+        </table>
+    `;
+
+    document.getElementById('accessoryResultContent').innerHTML = html;
+    document.getElementById('accessoryResult').classList.add('show');
+});
 
         // 预留的其他Tab功能数据
 // 热靴化转接件相机兼容数据
