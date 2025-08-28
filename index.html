@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DJI Mic 兼容性查询工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 123, 255, 0.1);
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1e3a8a;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Tab样式 - 支持多行显示 */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e7ff;
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 10px 16px;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: #3b82f6;
+            background-color: #f0f9ff;
+        }
+
+        .tab.active {
+            color: #1e3a8a;
+            background-color: #eff6ff;
+        }
+
+        /* Tab内容区域 */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+.series-btn {
+    padding: 12px 20px;
+    background-color: #f8fafc;
+    border: 2px solid #e0e7ff;
+    border-radius: 10px;
+    color: #1e3a8a;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.series-btn:hover {
+    background-color: #eff6ff;
+    border-color: #3b82f6;
+    color: #3b82f6;
+}
+
+.series-btn.active {
+    background-color: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+}
+
+.camera-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.camera-card {
+    padding: 12px;
+    background-color: #f8fafc;
+    border: 1px solid #e0e7ff;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 14px;
+    color: #1e3a8a;
+    transition: all 0.2s ease;
+}
+
+.camera-card:hover {
+    background-color: #eff6ff;
+    border-color: #3b82f6;
+}
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        label {
+            display: block;
+            color: #1e3a8a;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e7ff;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background-color: #f8fafc;
+        }
+
+.gain-value {
+    display: inline-block;
+    padding: 8px 16px;
+    background-color: #3b82f6;
+    color: white;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+.gain-note {
+    background-color: #fef3c7;
+    border: 1px solid #fbbf24;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 15px;
+}
+
+.gain-note p {
+    color: #92400e;
+    font-size: 14px;
+    margin: 0;
+}
+.gain-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+        select:focus, input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+
+        .btn-query {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+        }
+
+        .btn-query:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-query:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #eff6ff;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result h3 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+        }
+
+        /* OsmoAudio参数表格样式 */
+        .params-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .params-table th,
+        .params-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e7ff;
+        }
+
+        .params-table th {
+            background-color: #f8fafc;
+            color: #1e3a8a;
+            font-weight: 600;
+        }
+
+        .params-table tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .params-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .check-icon {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .check-icon.yes {
+            color: #059669;
+        }
+
+        .check-icon.no {
+            color: #dc2626;
+        }
+
+        .device-title {
+            color: #1e3a8a;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 25px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e7ff;
+        }
+
+        .autocomplete-container {
+            position: relative;
+        }
+
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #e0e7ff;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 10;
+        }
+
+        .autocomplete-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .autocomplete-item:hover {
+            background-color: #eff6ff;
+        }
+
+        .autocomplete-item.selected {
+            background-color: #dbeafe;
+        }
+
+        .compatible {
+            color: #059669;
+            font-weight: 600;
+        }
+
+        .incompatible {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .warning {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .info-box p {
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .tabs {
+                gap: 5px;
+            }
+            
+            .tab {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>DJI Mic 兼容性查询</h1>
+            <p>全方位查询设备兼容性信息</p>
+        </div>
+
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('osmo')">DJI Mic3-OsmoAudio兼容列表</button>
+            <button class="tab" onclick="switchTab('apps')">DJI Mic3-第三方APP兼容列表</button>
+            <button class="tab" onclick="switchTab('fourchannel')">DJI Mic3-四声道兼容列表</button>
+            <button class="tab" onclick="switchTab('hotshoe')">DJI Mic系列热靴化转接件相机兼容列表</button>
+            <button class="tab" onclick="switchTab('gain')">DJI Mic3-相机推荐增益说明</button>
+            <button class="tab" onclick="switchTab('devices')">DJI Mic3手机&平板兼容列表</button>
+        </div>
+
+        <!-- OsmoAudio兼容列表 -->
+        <div id="osmo-tab" class="tab-content active">
+            <form id="osmoForm">
+                <div class="form-group">
+                    <label for="osmoDevice">请选择设备型号</label>
+                    <select id="osmoDevice" required>
+                        <option value="">请选择设备</option>
+                        <option value="action4">Osmo Action 4</option>
+                        <option value="action5pro">Osmo Action 5 Pro</option>
+                        <option value="pocket3">Osmo Pocket 3</option>
+	        <option value="osmo360">Osmo 360</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-query">查询参数支持情况</button>
+            </form>
+
+            <div class="result" id="osmoResult">
+                <h3>OsmoAudio™ 参数支持情况</h3>
+                <div id="osmoResultContent"></div>
+            </div>
+        </div>
+
+<!-- 第三方APP兼容列表 -->
+<div id="apps-tab" class="tab-content">
+    <form id="appForm">
+        <div class="form-group">
+            <label for="appName">APP名称</label>
+            <div class="autocomplete-container">
+                <!-- 一个输入框同时支持输入和显示下拉列表 -->
+                <input type="text" id="appName" placeholder="请输入或选择APP名称" autocomplete="off">
+                <div class="autocomplete-list" id="appList"></div>
+            </div>
+        </div>
+        <button type="submit" class="btn-query">查询兼容性</button>
+    </form>
+    <div class="result" id="appResult">
+        <h3>查询结果</h3>
+        <div id="appResultContent"></div>
+    </div>
+</div>
+
+<!-- 四声道兼容列表 -->
+<div id="fourchannel-tab" class="tab-content">
+    <div class="result show" style="margin-top: 0;">
+        <table class="params-table">
+            <thead>
+                <tr>
+                    <th>操作系统</th>
+                    <th>软件</th>
+                    <th>是否支持</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Mac OS</td>
+                    <td>Logic Pro</td>
+                    <td><span class="check-icon yes">✓ 支持</span></td>
+                </tr>
+                <tr>
+                    <td>Mac OS</td>
+                    <td>Audition</td>
+                    <td><span class="check-icon yes">✓ 支持</span></td>
+                </tr>
+                <tr>
+                    <td>Mac OS</td>
+                    <td>Cubase</td>
+                    <td><span class="check-icon yes">✓ 支持</span></td>
+                </tr>
+                <tr>
+                    <td>Windows</td>
+                    <td>Audacity</td>
+                    <td><span class="check-icon yes">✓ 支持</span></td>
+                </tr>
+                <tr>
+                    <td>iOS</td>
+                    <td>GarageBand</td>
+                    <td><span class="check-icon yes">✓ 支持</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 热靴化转接件相机兼容列表 -->
+<div id="hotshoe-tab" class="tab-content">
+    <div class="form-group">
+        <label>查询方式</label>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <button type="button" class="series-btn" onclick="showSeriesButtons()" style="flex: 1;">按系列查看</button>
+            <button type="button" class="series-btn" onclick="showSearchInput()" style="flex: 1;">搜索型号</button>
+        </div>
+    </div>
+
+    <div id="seriesButtons" style="display: none;">
+        <div class="form-group">
+            <label>选择相机系列</label>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="series-btn" onclick="filterCameras('A')">A系列</button>
+                <button type="button" class="series-btn" onclick="filterCameras('FX')">FX系列</button>
+                <button type="button" class="series-btn" onclick="filterCameras('ZV')">ZV系列</button>
+                <button type="button" class="series-btn" onclick="filterCameras('all')">全部型号</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="searchInputDiv" style="display: none;">
+        <div class="form-group">
+            <label for="cameraSearch">搜索相机型号</label>
+            <div class="autocomplete-container">
+                <input type="text" id="cameraSearch" placeholder="输入相机型号，如：A7M4">
+                <div class="autocomplete-list" id="cameraList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="result" id="hotshoeResult" style="display: none;">
+        <h3 id="hotshoeResultTitle">兼容相机列表</h3>
+        <div id="hotshoeResultContent"></div>
+    </div>
+</div>
+
+
+<!-- 相机推荐增益说明 -->
+<div id="gain-tab" class="tab-content">
+    <form id="gainForm">
+        <div class="form-group">
+            <label for="cameraBrand">相机品牌</label>
+            <select id="cameraBrand" required>
+                <option value="">请选择相机品牌</option>
+                <option value="Canon">Canon</option>
+                <option value="Sony">Sony</option>
+                <option value="Panasonic">Panasonic</option>
+                <option value="Nikon">Nikon</option>
+                <option value="Fujifilm">Fujifilm</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="cameraModel">相机型号</label>
+            <div class="autocomplete-container">
+                <input type="text" id="cameraModel" placeholder="请选择或输入相机型号" disabled required>
+                <div class="autocomplete-list" id="cameraModelList"></div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-query">查询推荐增益</button>
+    </form>
+
+    <div class="result" id="gainResult">
+        <h3>推荐增益设置</h3>
+        <div id="gainResultContent"></div>
+    </div>
+
+<!-- 相机增益配置界面示例图片区域 -->
+<div class="info-box" style="margin-top: 30px; display: none;" id="gainImageSection">
+    <h4 style="color: #1e3a8a; margin-bottom: 15px;">相机增益配置界面示例</h4>
+    <div id="gainImageContainer" style="text-align: center; padding: 20px; background-color: #f1f5f9; border-radius: 8px;">
+        <!-- 动态插入品牌对应的图片 -->
+    </div>
+</div>
+</div>
+
+        <!-- 手机&平板兼容列表 -->
+        <div id="devices-tab" class="tab-content">
+            <form id="deviceForm">
+                <div class="form-group">
+                    <label for="deviceType">设备类型</label>
+                    <select id="deviceType" required>
+                        <option value="">请选择设备类型</option>
+                        <option value="phone">手机</option>
+                        <option value="tablet">平板</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="brand">品牌</label>
+                    <select id="brand" disabled required>
+                        <option value="">请先选择设备类型</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="model">型号</label>
+                    <div class="autocomplete-container">
+                        <input type="text" id="model" placeholder="请输入或选择型号" disabled required>
+                        <div class="autocomplete-list" id="modelList"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-query">查询兼容性</button>
+            </form>
+
+            <div class="result" id="deviceResult">
+                <h3>查询结果</h3>
+                <p id="deviceResultText"></p>
+            </div>
+        </div>
+    </div>
+
+<script>
+
+        function switchTab(tabName) {
+            // 切换Tab按钮状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // 切换内容显示
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+
+            // 重置所有表单
+            resetAllForms();// 重置热靴化转接件相关
+const cameraSearch = document.getElementById('cameraSearch');
+if (cameraSearch) {
+    cameraSearch.value = '';
+// 重置相机增益相关
+const cameraBrand = document.getElementById('cameraBrand');
+const cameraModel = document.getElementById('cameraModel');
+if (cameraBrand) {
+    cameraBrand.value = '';
+}
+if (cameraModel) {
+    cameraModel.value = '';
+    cameraModel.disabled = true;
+}
+document.getElementById('gainResult').classList.remove('show');
+document.getElementById('gainImageSection').style.display = 'none';
+}
+document.getElementById('seriesButtons').style.display = 'none';
+document.getElementById('searchInputDiv').style.display = 'none';
+document.getElementById('hotshoeResult').style.display = 'none';
+        }
+
+        function resetAllForms() {
+            document.querySelectorAll('form').forEach(form => form.reset());
+document.querySelectorAll('.result').forEach(result => {
+    if (!result.closest('#fourchannel-tab')) {
+        result.classList.remove('show');
+    }
+});
+            
+            // 重置特定的输入状态
+            const brand = document.getElementById('brand');
+            const model = document.getElementById('model');
+            const appName = document.getElementById('appName');
+            if (brand) {
+                brand.disabled = true;
+                brand.innerHTML = '<option value="">请先选择设备类型</option>';
+            }
+            if (model) {
+                model.disabled = true;
+                model.value = '';
+            }
+if (appName) {
+    appName.disabled = false; 
+    appName.value = '';
+}
+        }
+
+const osmoAudioParams = {
+    'action4': {
+        name: 'Osmo Action 4',
+        params: {
+            'LED 指示灯': true,
+            '震动提醒': true,
+            '录像同时内录': true,
+            '低切': true,
+            '32-bit 浮点': true,
+            '自动关机': true,
+            '自动防爆音': true,
+            '格式化 TX': true,
+            'TX 版本': true,
+            '声道设置': false,
+            '左右声道设置': false,
+            'TX 增益': true,
+            'TX 静音': true,
+            'TX 降噪': true,
+            '音色预设*': true,
+            '自动增益调节': false,
+            '内录文件类型*': true,
+            '开机自动内录*': true,
+            '循环内录*': true,
+            '低电量自动内录': false,
+            '按键内录生效': false,
+            '按键降噪生效': false
+        }
+    },
+    'action5pro': {
+        name: 'Osmo Action 5 Pro',
+        params: {
+            'LED 指示灯': true,
+            '震动提醒': true,
+            '录像同时内录': true,
+            '低切': true,
+            '32-bit 浮点': true,
+            '自动关机': true,
+            '自动防爆音': true,
+            '格式化 TX': true,
+            'TX 版本': true,
+            '声道设置': true,
+            '左右声道设置': true,
+            'TX 增益': true,
+            'TX 静音': true,
+            'TX 降噪': true,
+            '音色预设*': true,
+            '自动增益调节': false,
+            '内录文件类型*': true,
+            '开机自动内录*': true,
+            '循环内录*': true,
+            '低电量自动内录': false,
+            '按键内录生效': false,
+            '按键降噪生效': false
+        }
+    },
+    'pocket3': {
+        name: 'Osmo Pocket 3',
+        params: {
+            'LED 指示灯': true,
+            '震动提醒': true,
+            '录像同时内录': true,
+            '低切': true,
+            '32-bit 浮点': true,
+            '自动关机': true,
+            '自动防爆音': true,
+            '格式化 TX': true,
+            'TX 版本': true,
+            '声道设置': true,
+            '左右声道设置': true,
+            'TX 增益': true,
+            'TX 静音': true,
+            'TX 降噪': true,
+            '音色预设*': true,
+            '自动增益调节': false,
+            '内录文件类型*': true,
+            '开机自动内录*': true,
+            '循环内录*': true,
+            '低电量自动内录': false,
+            '按键内录生效': false,
+            '按键降噪生效': false
+        }
+    },
+    'osmo360': {
+        name: 'Osmo 360',
+        params: {
+            'LED 指示灯': true,
+            '震动提醒': true,
+            '录像同时内录': true,
+            '低切': true,
+            '32-bit 浮点': true,
+            '自动关机': true,
+            '自动防爆音': false,
+            '格式化 TX': true,
+            'TX 版本': true,
+            '声道设置': true,
+            '左右声道设置': true,
+            'TX 增益': true,
+            'TX 静音': true,
+            'TX 降噪': true,
+            '音色预设*': true,
+            '自动增益调节': true,
+            '内录文件类型*': true,
+            '开机自动内录*': true,
+            '循环内录*': true,
+            '低电量自动内录': true,
+            '按键内录生效': true,
+            '按键降噪生效': true
+        }
+    }
+};
+
+        // OsmoAudio表单提交
+        const osmoForm = document.getElementById('osmoForm');
+        const osmoResult = document.getElementById('osmoResult');
+        const osmoResultContent = document.getElementById('osmoResultContent');
+
+        osmoForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const deviceValue = document.getElementById('osmoDevice').value;
+            
+            if (deviceValue) {
+                showLoading(this.querySelector('.btn-query'));
+                
+                setTimeout(() => {
+                    const deviceData = osmoAudioParams[deviceValue];
+                    
+                    if (deviceData) {
+                        let html = `<div class="device-title">${deviceData.name}</div>`;
+                        html += '<table class="params-table">';
+	        html += '<thead><tr><th>发射器（TX）功能</th><th>支持情况</th></tr></thead>';
+                        html += '<tbody>';
+                        
+                        const paramDescriptions = {
+                            'LED 指示灯': '录制状态指示',
+                            '震动提醒': '开始/停止录制震动反馈',
+                            '录像同时内录': '相机录像时同步录制音频',
+                            '低切': '过滤低频噪音',
+                            '32-bit浮点': '防止音频爆音，后期可调整',
+                            '自动关机': '长时间未使用自动关机省电',
+                            '自动防爆音': '自动调整增益防止失真'
+                        };
+                        
+                        for (const [param, supported] of Object.entries(deviceData.params)) {
+                            html += '<tr>';
+                            html += `<td>${param}</td>`;
+                            html += `<td><span class="check-icon ${supported ? 'yes' : 'no'}">${supported ? '✓' : '✗'}</span></td>`;
+                            html += '</tr>';
+                        }
+                        
+html += `
+    <div class="info-box">
+        <p>
+            <strong>使用说明：</strong><br>
+            <span style="color:#dc2626;">带有 * 标记的功能需在 DJI Mimo App 设置后才可使用</span>
+        </p>
+    </div>
+`;
+                        
+                        osmoResultContent.innerHTML = html;
+                        osmoResult.classList.add('show');
+                    }
+                    
+                    hideLoading(this.querySelector('.btn-query'));
+                    scrollToResult(osmoResult);
+                }, 500);
+            }
+        });
+
+// ========== 第三方APP兼容性数据配置（单输入框 + 空输入下拉全部） ==========
+const thirdPartyApps = [
+    { name: "Filmic Pro", function: "视频录制", ios: false, android: true },
+    { name: "Protake", function: "视频录制", ios: true, android: true },
+    { name: "Blackmagic Cam", function: "视频录制", ios: true, android: false },
+    { name: "抖音", function: "直播", ios: true, android: false },
+    { name: "快手", function: "直播", ios: true, android: false },
+    { name: "哔哩哔哩", function: "直播", ios: true, android: true },
+    { name: "虎牙", function: "直播", ios: true, android: true },
+    { name: "微信", function: "直播", ios: true, android: true },
+    { name: "小红书", function: "直播", ios: true, android: false },
+    { name: "FaceTime", function: "通话", ios: false, android: "安卓系统不支持此功能" },
+    { name: "Instagram", function: "直播", ios: false, android: false },
+    { name: "YouTube", function: "直播", ios: true, android: false },
+    { name: "Facebook", function: "视频录制", ios: true, android: false },
+    { name: "ZOOM", function: "通话", ios: true, android: true },
+    { name: "Twitter", function: "直播", ios: true, android: true }
+];
+
+const appNameInput = document.getElementById('appName');
+const appListDiv = document.getElementById('appList');
+
+/**
+ * 渲染下拉列表
+ */
+function renderAppList(list) {
+    appListDiv.innerHTML = '';
+    list.forEach(app => {
+        let item = document.createElement('div');
+        item.className = 'autocomplete-item';
+        item.textContent = app.name;
+        item.onclick = () => {
+            appNameInput.value = app.name;
+            appListDiv.style.display = 'none';
+        };
+        appListDiv.appendChild(item);
+    });
+    appListDiv.style.display = list.length > 0 ? 'block' : 'none';
+}
+
+// 输入时过滤
+appNameInput.addEventListener('input', function () {
+    let value = this.value.trim().toLowerCase();
+    if (value) {
+        let matches = thirdPartyApps.filter(app => app.name.toLowerCase().includes(value));
+        renderAppList(matches);
+    } else {
+        // 输入为空时显示全部
+        renderAppList(thirdPartyApps);
+    }
+});
+
+// 聚焦时直接显示全部
+appNameInput.addEventListener('focus', function () {
+    if (this.value.trim() === '') {
+        renderAppList(thirdPartyApps);
+    }
+});
+
+// 点击外部关闭下拉
+document.addEventListener('click', function (e) {
+    if (!appNameInput.contains(e.target) && !appListDiv.contains(e.target)) {
+        appListDiv.style.display = 'none';
+    }
+});
+
+// 表单提交
+document.getElementById('appForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    let appName = appNameInput.value.trim();
+    if (!appName) return;
+
+    let appData = thirdPartyApps.find(app => app.name === appName);
+    let resultContent = document.getElementById('appResultContent');
+
+    if (!appData) {
+        resultContent.innerHTML = `<p class="warning">⚠ 未找到 "${appName}" 的兼容信息</p>`;
+    } else {
+        let iosIcon = appData.ios === true ? '<span class="check-icon yes">✓</span>' :
+                      appData.ios === false ? '<span class="check-icon no">✗</span>' : appData.ios;
+        let androidIcon = appData.android === true ? '<span class="check-icon yes">✓</span>' :
+                          appData.android === false ? '<span class="check-icon no">✗</span>' : appData.android;
+
+        resultContent.innerHTML = `
+            <table class="params-table">
+                <thead>
+                    <tr>
+                        <th>功能</th>
+                        <th>iOS</th>
+                        <th>Android</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>${appData.function}</td>
+                        <td>${iosIcon}</td>
+                        <td>${androidIcon}</td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+    }
+    document.getElementById('appResult').classList.add('show');
+});
+
+        // ========== 手机&平板兼容性数据配置 ==========
+        const deviceDatabase = {
+            phone: {
+                brands: ['苹果Apple', '三星Samsung','华为HUA WEI', '小米Xiaomi', 'OPPO', 'vivo', '一加OnePlus', 'Google', '荣耀Honor', '真我Realme'],
+                models: {
+	'苹果Apple': ['iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16 Plus', 'iPhone 16', 'iPhone 15 Pro Max', 'iPhone 15 Pro', 'iPhone 15 Plus', 'iPhone 15', 'iPhone 14 Pro Max', 'iPhone 14 Pro', 'iPhone 14 Plus', 'iPhone 14'],
+	'华为HUA WEI': ['Mate 70 RS+', 'Mate 70 Pro+', 'Mate 60 Pro', 'Mate 50 Pro', 'Mate 50', 'Pura 70 Ultra', 'Pura 70 Pro', 'Pura 70', 'P60 Pro', 'P60', 'Nova 12 Pro', 'Nova 10 Pro'],
+	'三星Samsung': ['Galaxy S25 Ultra', 'Galaxy S25+', 'Galaxy S24 Ultra', 'Galaxy S24+', 'Galaxy S24', 'Galaxy S23+', 'Galaxy S22 Ultra', 'Galaxy S22+', 'Galaxy S22', 'Galaxy Note 20 Ultra 5G'],
+	'小米Xiaomi': ['15 Ultra', '15 Pro', '15', '14 Ultra', '14', '13 Ultra', '13 Pro', 'Redmi K70 Pro', 'Redmi K70', 'Redmi K60 Pro', 'Redmi K60'],
+	'OPPO': ['Reno 12 Pro', 'Reno 11 Pro 5G', 'Reno 10 Pro', 'Find X8 Ultra', 'Find X8 Pro', 'Find X8', 'Find X7 Ultra', 'Find X7','Find X6 Pro', 'Find X5 Pro'],
+	'vivo': ['X200 Pro', 'X200 Pro mini', 'X100 Ultra', 'X100 Pro', 'X90 Pro+', 'X90 Pro', 'X80 Pro', 'iQOO 10 Pro', 'iQOO 12 Pro', 'iQOO 9 Pro'],
+	'一加OnePlus': ['13', '12', '10 Pro'],
+	'Google': ['Pixel 9 Pro XL', 'Pixel 9', 'Pixel 8 Pro', 'Pixel 8', 'Pixel 7'],
+	'荣耀Honor': ['300 Pro', '200 Pro', '100 Pro','90 Pro','80 Pro', '70 Pro', 'Magic 6 Pro', 'Magic 5 Pro', 'Magic 4']
+                }
+            },
+tablet: {
+                brands: ['苹果Apple', 'OPPO'],
+                models: {
+                    '苹果Apple': ['iPad Pro 11 英寸（M4）', 'iPad Pro 12.9 英寸（第 6 代）M2 芯片', 'iPad Air（第 5 代）M1 芯片'],
+                    'OPPO': ['OPPO Pad Air']
+                }
+            }
+        };
+
+const deviceCompatibilityData = {
+    // Apple iPhone 系列
+    'iPhone 16 Pro Max': true,
+    'iPhone 16 Pro': true,
+    'iPhone 16 Plus': true,
+    'iPhone 16': true,
+    'iPhone 16e': true,
+    'iPhone 15 Pro Max': true,
+    'iPhone 15 Pro': true,
+    'iPhone 15 Plus': true,
+    'iPhone 15': true,
+    'iPhone 14 Pro Max': true,
+    'iPhone 14 Pro': true,
+    'iPhone 14 Plus': true,
+    'iPhone 14': true,
+    'iPhone 13 Pro Max': true,
+    'iPhone 13 Pro': true,
+    'iPhone 13': true,
+    'iPhone 13 mini': true,
+    'iPhone 12 Pro Max': true,
+    'iPhone 12 Pro': true,
+    'iPhone 12': true,
+    'iPhone 12 mini': true,
+
+    // Samsung
+    'Galaxy S25 Ultra': true,
+    'Galaxy S25+': true,
+    'Galaxy S25': true,
+    'Galaxy S24 Ultra': true,
+    'Galaxy S24+': true,
+    'Galaxy S24': true,
+    'Galaxy S23 Ultra': true,
+    'Galaxy S23+': true,
+    'Galaxy S23': true,
+    'Galaxy S22 Ultra': true,
+    'Galaxy S22+': true,
+    'Galaxy S22': true,
+    'Galaxy Note 20 Ultra 5G': true,
+    'Galaxy Z Fold 5': true,
+    'Galaxy Z Flip 5': true,
+
+    // Huawei
+    'Mate 70 RS': true,
+    'Mate 70 Pro+': true,
+    'Mate 60 Pro': true,
+    'Mate 60': true,
+    'Mate 50 Pro': true,
+    'Mate 50': true,
+    'Pura 70 Ultra': true,
+    'Pura 70 Pro': true,
+    'Pura 70': true,
+    'P60 Pro': true,
+    'P60': true,
+    'Nova 12 Pro': true,
+    'Nova 10 Pro': true,
+
+    // Honor
+    '300 Pro': true,
+    '200 Pro': true,
+    '100 Pro': true,
+    '90 Pro': true,
+    '80 Pro': true,
+    '70 Pro': true,
+    'Magic 6 Pro': true,
+    'Magic 5 Pro': true,
+    'Magic 4': true,
+
+    // Xiaomi
+    '15 Ultra': true,
+    '15 Pro': true,
+    '15': true,
+    '14 Pro': true,
+    '14 Ultra': true,
+    '14': true,
+    '13 Ultra': true,
+    '13 Pro': true,
+    'Redmi K70 Pro': true,
+    'Redmi K70': true,
+    'Redmi K60 Pro': true,
+    'Redmi K60': true,
+
+    // OPPO
+    'Reno 12 Pro': true,
+    'Reno 11 Pro 5G': true,
+    'Reno 10 Pro': true,
+    'Find X8 Ultra': true,
+    'Find X8 Pro': true,
+    'Find X8': true,
+    'Find X7 Ultra': true,
+    'Find X7': true,
+    'Find X6 Pro': true,
+    'Find X5 Pro': true,
+
+    // OnePlus
+    '13': true,
+    '12': true,
+    '10 Pro': true,
+
+    // Google
+    'Pixel 9 Pro XL': true,
+    'Pixel 9': true,
+    'Pixel 8 Pro': true,
+    'Pixel 8': true,
+    'Pixel 7': true,
+
+    // vivo
+    'X200 Pro': true,
+    'X200 Pro mini': true,
+    'X100 Ultra': true,
+    'X100 Pro': true,
+    'X90 Pro+': true,
+    'X90 Pro': true,
+    'X80 Pro': true,
+    'iQOO 12 Pro': true,
+    'iQOO 10 Pro': true,
+    'iQOO 9 Pro': true,
+
+    // Tablet - Apple
+    'iPad Pro 11 英寸（M4）': true,
+    'iPad Pro 12.9 英寸（第 6 代）M2 芯片': true,
+    'iPad Air（第 5 代）M1 芯片': true,
+
+    // Tablet - OPPO
+    'OPPO Pad Air': true
+};
+
+        // 手机&平板兼容性查询功能
+        const deviceTypeSelect = document.getElementById('deviceType');
+        const brandSelect = document.getElementById('brand');
+        const modelInput = document.getElementById('model');
+        const modelList = document.getElementById('modelList');
+        const deviceForm = document.getElementById('deviceForm');
+        const deviceResult = document.getElementById('deviceResult');
+        const deviceResultText = document.getElementById('deviceResultText');
+
+        let currentModels = [];
+        let selectedIndex = -1;
+
+        deviceTypeSelect.addEventListener('change', function() {
+            const deviceType = this.value;
+            brandSelect.innerHTML = '<option value="">请选择品牌</option>';
+            brandSelect.disabled = !deviceType;
+            modelInput.value = '';
+            modelInput.disabled = true;
+            modelList.style.display = 'none';
+            deviceResult.classList.remove('show');
+
+            if (deviceType) {
+                const brands = deviceDatabase[deviceType].brands;
+                brands.forEach(brand => {
+                    const option = document.createElement('option');
+                    option.value = brand;
+                    option.textContent = brand;
+                    brandSelect.appendChild(option);
+                });
+            }
+        });
+
+brandSelect.addEventListener('change', function() {
+    const deviceType = deviceTypeSelect.value;
+    const brand = this.value;
+    modelInput.value = '';
+    modelInput.disabled = !brand;
+    modelList.style.display = 'none';
+    deviceResult.classList.remove('show');
+
+    if (brand) {
+        currentModels = deviceDatabase[deviceType].models[brand];
+        modelInput.placeholder = '请输入或选择型号';
+        
+        // 显示该品牌的所有型号
+        showAllModels();
+    }
+});
+
+        modelInput.addEventListener('input', function() {
+            const value = this.value.toLowerCase();
+            modelList.innerHTML = '';
+            selectedIndex = -1;
+
+            if (value) {
+                const filteredModels = currentModels.filter(model => 
+                    model.toLowerCase().includes(value)
+                );
+
+                if (filteredModels.length > 0) {
+                    modelList.style.display = 'block';
+                    filteredModels.forEach((model, index) => {
+                        const item = document.createElement('div');
+                        item.className = 'autocomplete-item';
+                        item.textContent = model;
+                        item.addEventListener('click', function() {
+                            modelInput.value = model;
+                            modelList.style.display = 'none';
+                        });
+                        modelList.appendChild(item);
+                    });
+                } else {
+                    modelList.style.display = 'none';
+                }
+            } else {
+                modelList.style.display = 'none';
+            }
+        });
+
+        modelInput.addEventListener('keydown', function(e) {
+            handleAutocompleteKeydown(e, modelList, selectedIndex, (index) => {
+                selectedIndex = index;
+            });
+        });
+
+// 显示所有型号的函数
+function showAllModels() {
+    modelList.innerHTML = '';
+    if (currentModels && currentModels.length > 0) {
+        modelList.style.display = 'block';
+        currentModels.forEach((model, index) => {
+            const item = document.createElement('div');
+            item.className = 'autocomplete-item';
+            item.textContent = model;
+            item.addEventListener('click', function() {
+                modelInput.value = model;
+                modelList.style.display = 'none';
+            });
+            modelList.appendChild(item);
+        });
+    }
+}
+
+// 为modelInput添加focus事件监听器
+modelInput.addEventListener('focus', function() {
+    if (this.value === '' && currentModels.length > 0) {
+        showAllModels();
+    }
+});
+
+// 为modelInput添加blur事件监听器
+modelInput.addEventListener('blur', function() {
+    // 延迟关闭，以便点击事件能够触发
+    setTimeout(() => {
+        modelList.style.display = 'none';
+    }, 200);
+});
+
+        deviceForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const deviceType = deviceTypeSelect.value;
+            const brand = brandSelect.value;
+let model = modelInput.value || '';
+
+model = model
+  .trim()
+  .replace(/\u00A0/g, ' ')   
+  .replace(/\u3000/g, ' ')    
+  .replace(/\s+/g, ' ');      
+
+console.log('标准化后型号:', JSON.stringify(model)); 
+
+const isCompatible = deviceCompatibilityData[model];
+
+            if (deviceType && brand && model) {
+                showLoading(this.querySelector('.btn-query'));
+                
+                setTimeout(() => {
+                    const isCompatible = deviceCompatibilityData[model];
+                    
+                    deviceResult.classList.add('show');
+                    
+                    if (isCompatible === true) {
+                        deviceResultText.innerHTML = `
+                            <span class="compatible">✓ 兼容</span><br>
+                        `;
+                    } else if (isCompatible === false) {
+                        deviceResultText.innerHTML = `
+                            <span class="incompatible">✗ 不兼容</span><br>
+                            ${brand} ${model} 暂不支持 DJI Mic 3。<br>
+                            <br>
+                            <strong>可能原因：</strong><br>
+                            • 设备系统版本过低<br>
+                            • 不支持USB音频输入<br>
+                            • 硬件接口限制<br>
+                            <br>
+                            建议查看 DJI 官网获取最新的兼容性列表。
+                        `;
+                    } else {
+                        deviceResultText.innerHTML = `
+                            <span class="warning">⚠ 需要确认</span><br>
+                            ${brand} ${model} 的兼容性信息暂未收录。<br>
+                            <br>
+                            <strong>建议操作：</strong><br>
+                            1. 查看设备是否支持 USB-C/Lightning 音频输入<br>
+                            2. 确认系统版本是否为最新<br>
+                            3. 联系 DJI 客服获取准确信息<br>
+                            4. 查看产品说明书的兼容性列表
+                        `;
+                    }
+                    
+                    hideLoading(this.querySelector('.btn-query'));
+                    scrollToResult(deviceResult);
+                }, 500);
+            }
+        });
+
+        // ========== 通用功能函数 ==========
+        function handleAutocompleteKeydown(e, listElement, currentIndex, setIndex) {
+            const items = listElement.querySelectorAll('.autocomplete-item');
+            
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                currentIndex = Math.min(currentIndex + 1, items.length - 1);
+                setIndex(currentIndex);
+                updateSelection(items, currentIndex);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                currentIndex = Math.max(currentIndex - 1, -1);
+                setIndex(currentIndex);
+                updateSelection(items, currentIndex);
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (currentIndex >= 0 && items[currentIndex]) {
+                    e.target.value = items[currentIndex].textContent;
+                    listElement.style.display = 'none';
+                }
+            } else if (e.key === 'Escape') {
+                listElement.style.display = 'none';
+            }
+        }
+
+        function updateSelection(items, selectedIndex) {
+            items.forEach((item, index) => {
+                if (index === selectedIndex) {
+                    item.classList.add('selected');
+                } else {
+                    item.classList.remove('selected');
+                }
+            });
+        }
+
+        function showLoading(button) {
+            const originalText = button.textContent;
+            button.setAttribute('data-original-text', originalText);
+            button.innerHTML = '<span style="display: inline-block; animation: spin 1s linear infinite;">⟳</span> 查询中...';
+            button.disabled = true;
+        }
+
+        function hideLoading(button) {
+            const originalText = button.getAttribute('data-original-text') || '查询';
+            button.innerHTML = originalText;
+            button.disabled = false;
+        }
+
+        function scrollToResult(resultElement) {
+            resultElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 点击外部关闭下拉列表
+        document.addEventListener('click', function(e) {
+            const modelInput = document.getElementById('model');
+            const modelList = document.getElementById('modelList');
+            const appNameInput = document.getElementById('appName');
+            const appList = document.getElementById('appList');
+            
+            if (modelInput && !modelInput.contains(e.target) && !modelList.contains(e.target)) {
+                modelList.style.display = 'none';
+            }
+            if (appNameInput && !appNameInput.contains(e.target) && !appList.contains(e.target)) {
+                appList.style.display = 'none';
+            }
+        });
+
+        // 初始化时聚焦到第一个输入框
+        window.addEventListener('load', function() {
+            const activeTab = document.querySelector('.tab-content.active');
+            const firstSelect = activeTab.querySelector('select');
+            if (firstSelect) {
+                firstSelect.focus();
+            }
+        });
+
+        // 添加快捷键支持
+        document.addEventListener('keydown', function(e) {
+            // Alt + 1-6 切换Tab
+            if (e.altKey && e.key >= '1' && e.key <= '6') {
+                const tabIndex = parseInt(e.key) - 1;
+                const tabs = document.querySelectorAll('.tab');
+                if (tabs[tabIndex]) {
+                    tabs[tabIndex].click();
+                }
+            }
+        });
+
+        // 预留的其他Tab功能数据
+// 热靴化转接件相机兼容数据
+const hotShoeCameras = [
+    'Sony A1', 'Sony A1M2', 'Sony A9 III', 'Sony A9 II',
+    'Sony A7S3', 'Sony A7R4', 'Sony A7R5', 'Sony A7M4',
+    'Sony A7CR', 'Sony A7C2', 'Sony A7C',
+    'Sony FX3', 'Sony FX30',
+    'Sony ZV-E1', 'Sony ZV-E10M2', 'Sony ZV-E10', 'Sony ZV-E10 II',
+    'Sony A6700'
+];
+
+let currentCameraList = [];
+let cameraSelectedIndex = -1;
+
+// 显示系列按钮
+function showSeriesButtons() {
+    document.getElementById('seriesButtons').style.display = 'block';
+    document.getElementById('searchInputDiv').style.display = 'none';
+    document.getElementById('hotshoeResult').style.display = 'none';
+    
+    // 更新按钮状态
+    document.querySelectorAll('#hotshoe-tab .series-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+}
+
+// 显示搜索输入框
+function showSearchInput() {
+    document.getElementById('seriesButtons').style.display = 'none';
+    document.getElementById('searchInputDiv').style.display = 'block';
+    document.getElementById('hotshoeResult').style.display = 'none';
+    
+    // 更新按钮状态
+    document.querySelectorAll('#hotshoe-tab .series-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // 初始化搜索功能
+    initCameraSearch();
+}
+
+// 按系列筛选相机
+function filterCameras(series) {
+    let filteredCameras = [];
+    
+    if (series === 'all') {
+        filteredCameras = hotShoeCameras;
+    } else if (series === 'A') {
+        filteredCameras = hotShoeCameras.filter(camera => 
+            camera.includes('A1') || camera.includes('A9') || 
+            camera.includes('A7') || camera.includes('A6')
+        );
+    } else if (series === 'FX') {
+        filteredCameras = hotShoeCameras.filter(camera => camera.includes('FX'));
+    } else if (series === 'ZV') {
+        filteredCameras = hotShoeCameras.filter(camera => camera.includes('ZV'));
+    }
+    
+    displayCameras(filteredCameras, `${series === 'all' ? '全部' : series}系列相机`);
+}
+
+// 显示相机列表
+function displayCameras(cameras, title) {
+    const result = document.getElementById('hotshoeResult');
+    const resultTitle = document.getElementById('hotshoeResultTitle');
+    const resultContent = document.getElementById('hotshoeResultContent');
+    
+    resultTitle.textContent = title + ` (共${cameras.length}款)`;
+    
+    let html = '<div class="camera-grid">';
+    cameras.forEach(camera => {
+        html += `<div class="camera-card">${camera}</div>`;
+    });
+    html += '</div>';
+    
+    html += `
+        <div class="info-box" style="margin-top: 20px;">
+            <p>
+                <strong>兼容说明：</strong><br>
+                • 以上所有相机均支持 DJI Mic 系列热靴转接件<br>
+                • 通过热靴接口可实现音频直接传输<br>
+                • 无需额外音频线连接<br>
+                • 支持实时音频监听功能
+            </p>
+        </div>
+    `;
+    
+    resultContent.innerHTML = html;
+    result.style.display = 'block';
+    result.classList.add('show');
+}
+
+// 初始化相机搜索
+function initCameraSearch() {
+    const searchInput = document.getElementById('cameraSearch');
+    const cameraList = document.getElementById('cameraList');
+    
+    currentCameraList = hotShoeCameras;
+    
+    // 移除之前的事件监听器，避免重复绑定
+    const newSearchInput = searchInput.cloneNode(true);
+    searchInput.parentNode.replaceChild(newSearchInput, searchInput);
+    
+    // 搜索输入事件
+    newSearchInput.addEventListener('input', function() {
+        const value = this.value.toLowerCase();
+        cameraList.innerHTML = '';
+        cameraSelectedIndex = -1;
+        
+        if (value) {
+            const filtered = currentCameraList.filter(camera => 
+                camera.toLowerCase().includes(value)
+            );
+            
+            if (filtered.length > 0) {
+                cameraList.style.display = 'block';
+                filtered.forEach((camera, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'autocomplete-item';
+                    item.textContent = camera;
+                    item.addEventListener('click', function() {
+                        newSearchInput.value = camera;
+                        cameraList.style.display = 'none';
+                        displayCameras([camera], '搜索结果');
+                    });
+                    cameraList.appendChild(item);
+                });
+            } else {
+                cameraList.style.display = 'none';
+            }
+        } else {
+            // 显示所有相机
+            cameraList.style.display = 'block';
+            currentCameraList.forEach((camera, index) => {
+                const item = document.createElement('div');
+                item.className = 'autocomplete-item';
+                item.textContent = camera;
+                item.addEventListener('click', function() {
+                    newSearchInput.value = camera;
+                    cameraList.style.display = 'none';
+                    displayCameras([camera], '搜索结果');
+                });
+                cameraList.appendChild(item);
+            });
+        }
+    });
+    
+    // 获得焦点时显示所有选项
+    newSearchInput.addEventListener('focus', function() {
+        if (this.value === '') {
+            cameraList.style.display = 'block';
+            cameraList.innerHTML = '';
+            currentCameraList.forEach((camera, index) => {
+                const item = document.createElement('div');
+                item.className = 'autocomplete-item';
+                item.textContent = camera;
+                item.addEventListener('click', function() {
+                    newSearchInput.value = camera;
+                    cameraList.style.display = 'none';
+                    displayCameras([camera], '搜索结果');
+                });
+                cameraList.appendChild(item);
+            });
+        }
+    });
+    
+    // 失去焦点时隐藏
+    newSearchInput.addEventListener('blur', function() {
+        setTimeout(() => {
+            cameraList.style.display = 'none';
+        }, 200);
+    });
+    
+    // 键盘导航
+    newSearchInput.addEventListener('keydown', function(e) {
+        handleAutocompleteKeydown(e, cameraList, cameraSelectedIndex, (index) => {
+            cameraSelectedIndex = index;
+        });
+    });
+}
+
+// 相机推荐增益数据
+const cameraGainData = {
+    'Canon': {
+        'EOS 5D Mark IV': '第四个小格处',
+        'EOS 6D MK II': '第四个小格处',
+        'EOS 90D': '第四个小格处',
+        'EOS M50 II': '第四个小格处',
+        'EOS R': '第四个小格处',
+        'EOS R5': '第四个小格处',
+        'EOS R6': '第四个小格处',
+        'EOS R7': '第四个小格处',
+        'EOS R6 mark II': '第四个小格处',
+        'EOS R8': '第四个小格处'
+    },
+    'Sony': {
+        'Alpha 9 III': '1',
+        'Alpha 7CR': '1',
+        'Alpha 1': '1',
+        'Alpha 6700': '1',
+        'Alpha 7 III': '1',
+        'Alpha 7R III': '1',
+        'Alpha 7R IV': '1',
+        'Alpha 7S III': '1',
+        'Alpha 7C II': '1',
+        'Alpha 7C': '1',
+        'Alpha 7 IV': '1',
+        'Alpha 7R V': '1',
+        'FX30': '1',
+        'FX3': '1',
+        'A6700': '1',
+        'ZV-E10': '1',
+        'ZV-E10 II': '1',
+        'ZV-E1': '1',
+        'ZV-1 II': '1',
+        'ZV-1': '1'
+    },
+    'Panasonic': {
+        'G9': '-12 dB',
+        'GH5': '-12 dB',
+        'GH5S': '-12 dB',
+        'GH6': '-12 dB',
+        'S5': '-12 dB',
+        'S5 II': '-12 dB',
+        'G85': '-12 dB'
+    },
+    'Nikon': {
+        'Z5': '3 dB',
+        'Z50': '3 dB',
+        'Z6': '3 dB',
+        'Z6 II': '3 dB',
+        'Z6 III': '3 dB',
+        'Z7': '3 dB',
+        'Z7 II': '3 dB',
+        'Z8': '3 dB',
+        'Z9': '3 dB',
+        'ZF': '3 dB',
+        'D850': '2 dB',
+        'D810': '2 dB',
+        'D750': '2 dB',
+        'D780': '2 dB'
+    },
+    'Fujifilm': {
+        'X-H2S': '-28.5 dB',
+        'X-S10': '-28.5 dB',
+        'X-S20': '-28.5 dB',
+        'X-T3': '-28.5 dB',
+        'X-T4': '-28.5 dB'
+    }
+};
+
+// 相机增益查询功能
+const cameraBrandSelect = document.getElementById('cameraBrand');
+const cameraModelInput = document.getElementById('cameraModel');
+const cameraModelList = document.getElementById('cameraModelList');
+const gainForm = document.getElementById('gainForm');
+const gainResult = document.getElementById('gainResult');
+const gainResultContent = document.getElementById('gainResultContent');
+const gainImageSection = document.getElementById('gainImageSection');
+
+let currentCameraModels = [];
+let gainSelectedIndex = -1;
+
+// 品牌选择事件
+cameraBrandSelect.addEventListener('change', function() {
+    const brand = this.value;
+    cameraModelInput.value = '';
+    cameraModelInput.disabled = !brand;
+    cameraModelList.style.display = 'none';
+    gainResult.classList.remove('show');
+    gainImageSection.style.display = 'none';
+    
+    if (brand && cameraGainData[brand]) {
+        currentCameraModels = Object.keys(cameraGainData[brand]);
+        cameraModelInput.placeholder = '请选择或输入相机型号';
+    }
+});
+
+// 型号输入事件
+cameraModelInput.addEventListener('input', function() {
+    const value = this.value.toLowerCase();
+    cameraModelList.innerHTML = '';
+    gainSelectedIndex = -1;
+    
+    if (value) {
+        const filtered = currentCameraModels.filter(model => 
+            model.toLowerCase().includes(value)
+        );
+        
+        if (filtered.length > 0) {
+            cameraModelList.style.display = 'block';
+            filtered.forEach((model, index) => {
+                const item = document.createElement('div');
+                item.className = 'autocomplete-item';
+                item.textContent = model;
+                item.addEventListener('click', function() {
+                    cameraModelInput.value = model;
+                    cameraModelList.style.display = 'none';
+                });
+                cameraModelList.appendChild(item);
+            });
+        } else {
+            cameraModelList.style.display = 'none';
+        }
+    } else {
+        // 显示所有型号
+        if (currentCameraModels.length > 0) {
+            cameraModelList.style.display = 'block';
+            currentCameraModels.forEach((model, index) => {
+                const item = document.createElement('div');
+                item.className = 'autocomplete-item';
+                item.textContent = model;
+                item.addEventListener('click', function() {
+                    cameraModelInput.value = model;
+                    cameraModelList.style.display = 'none';
+                });
+                cameraModelList.appendChild(item);
+            });
+        }
+    }
+});
+
+// 获得焦点时显示所有选项
+cameraModelInput.addEventListener('focus', function() {
+    if (this.value === '' && currentCameraModels.length > 0) {
+        cameraModelList.style.display = 'block';
+        cameraModelList.innerHTML = '';
+        currentCameraModels.forEach((model, index) => {
+            const item = document.createElement('div');
+            item.className = 'autocomplete-item';
+            item.textContent = model;
+            item.addEventListener('click', function() {
+                cameraModelInput.value = model;
+                cameraModelList.style.display = 'none';
+            });
+            cameraModelList.appendChild(item);
+        });
+    }
+});
+
+// 失去焦点时隐藏
+cameraModelInput.addEventListener('blur', function() {
+    setTimeout(() => {
+        cameraModelList.style.display = 'none';
+    }, 200);
+});
+
+// 键盘导航
+cameraModelInput.addEventListener('keydown', function(e) {
+    handleAutocompleteKeydown(e, cameraModelList, gainSelectedIndex, (index) => {
+        gainSelectedIndex = index;
+    });
+});
+
+// 表单提交
+gainForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const brand = cameraBrandSelect.value;
+    const model = cameraModelInput.value;
+    
+    if (brand && model) {
+        showLoading(this.querySelector('.btn-query'));
+        
+        setTimeout(() => {
+            const gainValue = cameraGainData[brand][model];
+            
+            if (gainValue) {
+                let html = `
+                    <div style="text-align: center; padding: 20px;">
+                        <h4 style="color: #1e3a8a; margin-bottom: 20px;">${brand} ${model}</h4>
+                        <p style="color: #64748b; margin-bottom: 15px;">推荐相机增益设置：</p>
+                        <div class="gain-value">${gainValue}</div>
+                    </div>
+                `;
+                
+                // 添加使用说明
+                html += `
+                    <div class="info-box">
+                        <p>
+                            <strong>设置说明：</strong><br>
+                            • 请在相机的音频增益设置菜单中调节<br>
+                            • 推荐增益仅在麦克风接收器通过 3.5mm 音频线连接至相机时适用<br>
+                            • 建议在实际使用前进行测试录音，根据需要微调增益
+                        </p>
+                    </div>
+                `;
+                
+                // 添加特殊说明
+                if (brand === 'Canon') {
+                    html += `
+                        <div class="gain-note">
+                            <p>⚠️ 注意：Canon相机请将增益调节至"第四个小格处"</p>
+                        </div>
+                    `;
+                } else if (brand === 'Sony') {
+                    html += `
+                        <div class="gain-note">
+                            <p>⚠️ 注意：Sony相机请将音频录制级别设置为"1"</p>
+                        </div>
+                    `;
+                }
+                
+                gainResultContent.innerHTML = html;
+                gainResult.classList.add('show');
+// 显示对应品牌的增益配置界面图片
+const imageContainer = document.getElementById('gainImageContainer');
+let imageHtml = '';
+
+switch(brand) {
+    case 'Canon':
+        imageHtml = '<img src="https://terra-1-g.djicdn.com/eb222cbc4f4345e3a134199bab1f0894/c9670538bcf04813bff73e7fa1d50e2b.png" alt="Canon增益配置界面" class="gain-image">';
+        break;
+    case 'Sony':
+        imageHtml = '<img src="https://terra-1-g.djicdn.com/eb222cbc4f4345e3a134199bab1f0894/12d42ea60a3849abbf8bbf7be29acf55.png" alt="Sony增益配置界面" class="gain-image">';
+        break;
+    case 'Panasonic':
+        imageHtml = '<img src="https://terra-1-g.djicdn.com/eb222cbc4f4345e3a134199bab1f0894/51f855941c5c40538814f00004fb4a36.png" alt="Panasonic增益配置界面" class="gain-image">';
+        break;
+    case 'Nikon':
+        imageHtml = '<img src="https://terra-1-g.djicdn.com/eb222cbc4f4345e3a134199bab1f0894/98e962692c4d470fb1c3e0ff7eaf56a0.png" alt="Nikon增益配置界面" class="gain-image">';
+        break;
+    case 'Fujifilm':
+        imageHtml = '<img src="https://terra-1-g.djicdn.com/eb222cbc4f4345e3a134199bab1f0894/9c89f0a3e0924a998f69b316c80298ef.png" alt="Fujifilm增益配置界面" class="gain-image">';
+        break;
+    default:
+        imageHtml = '<p style="color: #64748b;">暂无该品牌的配置界面示例图片</p>';
+}
+
+imageContainer.innerHTML = imageHtml;
+                gainImageSection.style.display = 'block';
+            } else {
+                gainResultContent.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <span class="warning">⚠ 未找到该型号的推荐增益</span><br>
+                        <p style="margin-top: 10px;">请确认型号是否正确，或联系 DJI 客服获取支持</p>
+                    </div>
+                `;
+                gainResult.classList.add('show');
+            }
+            
+            hideLoading(this.querySelector('.btn-query'));
+            scrollToResult(gainResult);
+        }, 500);
+    }
+});
+
+// 点击外部关闭增益型号列表
+document.addEventListener('click', function(e) {
+    const cameraModelInput = document.getElementById('cameraModel');
+    const cameraModelList = document.getElementById('cameraModelList');
+    
+    if (cameraModelInput && !cameraModelInput.contains(e.target) && !cameraModelList.contains(e.target)) {
+        cameraModelList.style.display = 'none';
+    }
+});
+
+    </script>
+</body>
+</html>
