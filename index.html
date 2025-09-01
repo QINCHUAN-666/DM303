@@ -410,13 +410,13 @@
 
 
         <div class="tabs">
-            <button class="tab active" onclick="switchTab('osmo')">DJI Mic3-OsmoAudio兼容列表</button>
-            <button class="tab" onclick="switchTab('apps')">DJI Mic3-第三方APP兼容列表</button>
-            <button class="tab" onclick="switchTab('fourchannel')">DJI Mic3-四声道兼容列表</button>
-            <button class="tab" onclick="switchTab('hotshoe')">DJI Mic系列热靴化转接件相机兼容列表</button>
-            <button class="tab" onclick="switchTab('gain')">DJI Mic3-相机推荐增益说明</button>
-            <button class="tab" onclick="switchTab('devices')">DJI Mic3手机&平板兼容列表</button>
-            <button class="tab" onclick="switchTab('accessories')">DJI Mic 系列配件兼容列表</button>
+<button class="tab active" onclick="switchTab('osmo', event)">DJI Mic3-OsmoAudio兼容列表</button>
+<button class="tab" onclick="switchTab('apps', event)">DJI Mic3-第三方APP兼容列表</button>
+<button class="tab" onclick="switchTab('fourchannel', event)">DJI Mic3-四声道兼容列表</button>
+<button class="tab" onclick="switchTab('hotshoe', event)">DJI Mic系列热靴化转接件相机兼容列表</button>
+<button class="tab" onclick="switchTab('gain', event)">DJI Mic3-相机推荐增益说明</button>
+<button class="tab" onclick="switchTab('devices', event)">DJI Mic3手机&平板兼容列表</button>
+<button class="tab" onclick="switchTab('accessories', event)">DJI Mic 系列配件兼容列表</button>
         </div>
 
         <!-- OsmoAudio兼容列表 -->
@@ -508,8 +508,8 @@
     <div class="form-group">
         <label>查询方式</label>
         <div style="display: flex; gap: 10px; margin-bottom: 20px;">
-            <button type="button" class="series-btn" onclick="showSeriesButtons()" style="flex: 1;">按系列查看</button>
-            <button type="button" class="series-btn" onclick="showSearchInput()" style="flex: 1;">搜索型号</button>
+<button type="button" class="series-btn" onclick="showSeriesButtons(event)" style="flex: 1;">按系列查看</button>
+<button type="button" class="series-btn" onclick="showSearchInput(event)" style="flex: 1;">搜索型号</button>
         </div>
     </div>
 
@@ -642,67 +642,74 @@
 
 <script>
 
-        function switchTab(tabName) {
-            // 切换Tab按钮状态
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            event.target.classList.add('active');
+function switchTab(tabName) {
+    // 清除所有 tab 按钮高亮
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
 
-            // 切换内容显示
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
-            });
-document.getElementById(`${tabName}-tab`).classList.add('active');
-
-            // 重置所有表单
-            resetAllForms();// 重置热靴化转接件相关
-const cameraSearch = document.getElementById('cameraSearch');
-if (cameraSearch) {
-    cameraSearch.value = '';
-// 重置相机增益相关
-const cameraBrand = document.getElementById('cameraBrand');
-const cameraModel = document.getElementById('cameraModel');
-if (cameraBrand) {
-    cameraBrand.value = '';
-}
-if (cameraModel) {
-    cameraModel.value = '';
-    cameraModel.disabled = true;
-}
-document.getElementById('gainResult').classList.remove('show');
-document.getElementById('gainImageSection').style.display = 'none';
-}
-document.getElementById('seriesButtons').style.display = 'none';
-document.getElementById('searchInputDiv').style.display = 'none';
-document.getElementById('hotshoeResult').style.display = 'none';
+    // 找到当前点击的按钮并加高亮
+    // 通过 tabName 和按钮的 onclick 内容匹配
+    document.querySelectorAll('.tab').forEach(tab => {
+        if (tab.getAttribute('onclick') && tab.getAttribute('onclick').includes("'" + tabName + "'")) {
+            tab.classList.add('active');
         }
+    });
 
-        function resetAllForms() {
-            document.querySelectorAll('form').forEach(form => form.reset());
-document.querySelectorAll('.result').forEach(result => {
-    if (!result.closest('#fourchannel-tab')) {
-        result.classList.remove('show');
+    // 清除所有 tab-content 的显示
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+    // 显示对应 tab-content
+    var targetContent = document.querySelector('#' + tabName + '-tab');
+    if (targetContent) {
+        targetContent.classList.add('active');
     }
-});
-            
-            // 重置特定的输入状态
-            const brand = document.getElementById('brand');
-            const model = document.getElementById('model');
-            const appName = document.getElementById('appName');
-            if (brand) {
-                brand.disabled = true;
-                brand.innerHTML = '<option value="">请先选择设备类型</option>';
-            }
-            if (model) {
-                model.disabled = true;
-                model.value = '';
-            }
-if (appName) {
-    appName.disabled = false; 
-    appName.value = '';
+
+    // 重置表单并传当前tab
+    resetAllForms(tabName);
+
+    // 重置热靴化转接件UI
+    document.getElementById('seriesButtons').style.display = 'none';
+    document.getElementById('searchInputDiv').style.display = 'none';
+    document.getElementById('hotshoeResult').style.display = 'none';
 }
+
+function resetAllForms(currentTab) {
+    document.querySelectorAll('form').forEach(form => form.reset());
+    document.querySelectorAll('.result').forEach(result => {
+        if (!result.closest('#fourchannel-tab')) {
+            result.classList.remove('show');
         }
+    });
+
+    // ✅ 如果是推荐增益tab，允许型号输入
+if (currentTab === 'gain') {
+    const cameraBrand = document.getElementById('cameraBrand');
+    const cameraModel = document.getElementById('cameraModel');
+    cameraModel.disabled = (cameraBrand.value === '');
+    if (cameraBrand.value && cameraGainData[cameraBrand.value]) {
+        currentCameraModels = Object.keys(cameraGainData[cameraBrand.value]);
+        cameraModel.placeholder = '请选择或输入相机型号';
+    }
+}
+
+    // 重置设备兼容性区域
+    const brand = document.getElementById('brand');
+    const model = document.getElementById('model');
+    if (brand) {
+        brand.disabled = true;
+        brand.innerHTML = '<option value="">请先选择设备类型</option>';
+    }
+    if (model) {
+        model.disabled = true;
+        model.value = '';
+    }
+
+    // 重置APP搜索框
+    const appName = document.getElementById('appName');
+    if (appName) {
+        appName.disabled = false;
+        appName.value = '';
+    }
+}
 
 const osmoAudioParams = {
     'action4': {
@@ -1524,55 +1531,6 @@ document.getElementById('accessoryForm').addEventListener('submit', function(e) 
     document.getElementById('accessoryResultContent').innerHTML = html;
     document.getElementById('accessoryResult').classList.add('show');
 });
-// ========== 配件查询逻辑 ==========
-
-// 给配件下拉框添加选项
-const accessorySelect = document.getElementById('accessoryName');
-accessoriesData.forEach(acc => {
-    const opt = document.createElement('option');
-    opt.value = acc.name;
-    opt.textContent = acc.name;
-    accessorySelect.appendChild(opt);
-});
-
-// 查询表单提交事件
-document.getElementById('accessoryForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const selectedName = accessoryNameInput.value.trim();
-    const acc = accessoriesData.find(item => item.name === selectedName);
-    if (!acc) return;
-
-    const iconYes = "<span class='check-icon yes'>✓</span>";
-    const iconNo = "<span class='check-icon no'>✗</span>";
-
-    const html = `
-        <table class="params-table">
-            <thead>
-                <tr>
-                    <th>配件名称</th>
-                    <th>DJI Mic</th>
-                    <th>DJI Mic 2</th>
-                    <th>DJI Mic Mini</th>
-                    <th>DJI Mic 3</th>
-                    <th>备注</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>${acc.name}</td>
-                    <td>${acc.mic ? iconYes : iconNo}</td>
-                    <td>${acc.mic2 ? iconYes : iconNo}</td>
-                    <td>${acc.mini ? iconYes : iconNo}</td>
-                    <td>${acc.mic3 ? iconYes : iconNo}</td>
-                    <td>${acc.note || ""}</td>
-                </tr>
-            </tbody>
-        </table>
-    `;
-
-    document.getElementById('accessoryResultContent').innerHTML = html;
-    document.getElementById('accessoryResult').classList.add('show');
-});
 
         // 预留的其他Tab功能数据
 // 热靴化转接件相机兼容数据
@@ -1589,31 +1547,24 @@ let currentCameraList = [];
 let cameraSelectedIndex = -1;
 
 // 显示系列按钮
-function showSeriesButtons() {
+function showSeriesButtons(e) {
     document.getElementById('seriesButtons').style.display = 'block';
     document.getElementById('searchInputDiv').style.display = 'none';
     document.getElementById('hotshoeResult').style.display = 'none';
-    
-    // 更新按钮状态
     document.querySelectorAll('#hotshoe-tab .series-btn').forEach(btn => {
         btn.classList.remove('active');
     });
-    event.target.classList.add('active');
+    if (e) e.target.classList.add('active');
 }
 
-// 显示搜索输入框
-function showSearchInput() {
+function showSearchInput(e) {
     document.getElementById('seriesButtons').style.display = 'none';
     document.getElementById('searchInputDiv').style.display = 'block';
     document.getElementById('hotshoeResult').style.display = 'none';
-    
-    // 更新按钮状态
     document.querySelectorAll('#hotshoe-tab .series-btn').forEach(btn => {
         btn.classList.remove('active');
     });
-    event.target.classList.add('active');
-    
-    // 初始化搜索功能
+    if (e) e.target.classList.add('active');
     initCameraSearch();
 }
 
